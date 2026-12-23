@@ -2,7 +2,8 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import rehypeHighlight from 'rehype-highlight';
 import { MindElixirPanel } from './panel';
-import { NodeObj } from 'mind-elixir';
+import { launchMindElixir } from './desktop';
+import type { MindElixirData } from 'mind-elixir';
 import { plaintextToMindElixir, mindElixirToPlaintext } from 'mind-elixir/plaintextConverter';
 import { parseMarkdown as parseMarkdownDoc, readFrontmatterTitle } from '@mind-elixir/import-markdown';
 
@@ -25,6 +26,64 @@ function getMindElixirLocale(): string {
   return 'en';
 }
 
+/**
+ * Parse a document into MindElixir data. Shared by the preview panel and the
+ * "Open in Mind Elixir" command.
+ */
+const parseDocument = (document: vscode.TextDocument, isPlaintext: boolean) => {
+  const text = document.getText();
+  const basename = path.basename(document.fileName, path.extname(document.fileName));
+
+  if (isPlaintext) {
+    // Use plaintextToMindElixir converter for Plaintext format
+    return { data: plaintextToMindElixir(text, basename), title: basename };
+  }
+
+  // Parse as Markdown
+  //
+  // The markdown -> MindElixir conversion itself lives in
+  // `@mind-elixir/import-markdown`, shared with the Obsidian plugin
+  // (`obsidian-mindmap`). Everything specific to this extension arrives
+  // through that package's options:
+  //
+  //   - `rehypePlugins`  syntax-highlight fenced code blocks. The
+  //     webview injects `public/hljs.css` to colour the `hljs-*` spans,
+  //     so this is load-bearing, not decoration.
+  //   - `imageSize`       every image is forced into a 200x100 box.
+  //   - `frontmatter`     a `title:` key in the YAML block replaces the
+  //     file name as the root topic.
+  //   - `h1AsRoot`        the `mindElixirMarkdown.h1AsRoot` setting.
+  const config = vscode.workspace.getConfiguration('mindElixirMarkdown');
+  const useH1AsRoot = config.get('h1AsRoot');
+
+  // A frontmatter `title:` is the document's real title. It seeds the
+  // root topic (inside the package, via `frontmatter: 'title'`) AND
+  // names the panel -- but the panel name must survive `h1AsRoot`, which
+  // replaces the root topic with the H1 text. Hence the separate read.
+  const title = readFrontmatterTitle(text) || basename;
+
+  const data = parseMarkdownDoc(text, {
+    filename: basename,
+    // `getConfiguration().get()` is typed `unknown`. The pre-migration
+    // code only used the value in a truthiness test, so the looseness
+    // never surfaced; passing it into a typed option does, hence the
+    // explicit narrowing. A non-boolean setting is treated as "off",
+    // which is what the old truthiness test did for every falsy value.
+    h1AsRoot: useH1AsRoot === true,
+    frontmatter: 'title',
+    rehypePlugins: [rehypeHighlight],
+    imageSize: { width: 200, height: 100 },
+  });
+
+  // The pre-migration implementation hard-coded the root id as 'root';
+  // the package generates a random one. Pin it back, so the debounced
+  // re-parse below hands the webview a tree whose root keeps its
+  // identity instead of appearing to be a different document.
+  data.nodeData.id = 'root';
+
+  return { data, title };
+};
+
 export const markdownToMindElixir = (context: vscode.ExtensionContext) => {
   return async () => {
     const editor = vscode.window.activeTextEditor;
@@ -34,71 +93,13 @@ export const markdownToMindElixir = (context: vscode.ExtensionContext) => {
       return;
     }
     const document = editor.document;
-    const documentContent = document.getText();
     const locale = getMindElixirLocale();
 
     // Detect Mind Elixir Plaintext format (starts with "- ")
-    const isPlaintext = documentContent.trimStart().startsWith('- ');
+    const isPlaintext = document.getText().trimStart().startsWith('- ');
 
-    const getParsedData = (text: string) => {
-      let data: NodeObj;
-      const basename = path.basename(document.fileName, path.extname(document.fileName));
-      let title = basename;
-
-      if (isPlaintext) {
-        // Use plaintextToMindElixir converter for Plaintext format
-        const mindElixirData = plaintextToMindElixir(text, title);
-        data = mindElixirData.nodeData;
-      } else {
-        // Parse as Markdown
-        //
-        // The markdown -> MindElixir conversion itself lives in
-        // `@mind-elixir/import-markdown`, shared with the Obsidian plugin
-        // (`obsidian-mindmap`). Everything specific to this extension arrives
-        // through that package's options:
-        //
-        //   - `rehypePlugins`  syntax-highlight fenced code blocks. The
-        //     webview injects `public/hljs.css` to colour the `hljs-*` spans,
-        //     so this is load-bearing, not decoration.
-        //   - `imageSize`       every image is forced into a 200x100 box.
-        //   - `frontmatter`     a `title:` key in the YAML block replaces the
-        //     file name as the root topic.
-        //   - `h1AsRoot`        the `mindElixirMarkdown.h1AsRoot` setting.
-        const config = vscode.workspace.getConfiguration('mindElixirMarkdown');
-        const useH1AsRoot = config.get('h1AsRoot');
-
-        // A frontmatter `title:` is the document's real title. It seeds the
-        // root topic (inside the package, via `frontmatter: 'title'`) AND
-        // names the panel -- but the panel name must survive `h1AsRoot`, which
-        // replaces the root topic with the H1 text. Hence the separate read.
-        title = readFrontmatterTitle(text) || basename;
-
-        const parsed = parseMarkdownDoc(text, {
-          filename: basename,
-          // `getConfiguration().get()` is typed `unknown`. The pre-migration
-          // code only used the value in a truthiness test, so the looseness
-          // never surfaced; passing it into a typed option does, hence the
-          // explicit narrowing. A non-boolean setting is treated as "off",
-          // which is what the old truthiness test did for every falsy value.
-          h1AsRoot: useH1AsRoot === true,
-          frontmatter: 'title',
-          rehypePlugins: [rehypeHighlight],
-          imageSize: { width: 200, height: 100 },
-        });
-
-        data = parsed.nodeData;
-
-        // The pre-migration implementation hard-coded the root id as 'root';
-        // the package generates a random one. Pin it back, so the debounced
-        // re-parse below hands the webview a tree whose root keeps its
-        // identity instead of appearing to be a different document.
-        data.id = 'root';
-      }
-      return { data, title };
-    };
-
-    const parsed = getParsedData(documentContent);
-    const data = parsed.data;
+    const parsed = parseDocument(document, isPlaintext);
+    const data = parsed.data.nodeData;
     const title = parsed.title;
 
     const mindElixirPanel = new MindElixirPanel(
@@ -135,6 +136,12 @@ export const markdownToMindElixir = (context: vscode.ExtensionContext) => {
           }
           return;
         }
+        case 'openInDesktop': {
+          // The panel hands over its live tree, so plaintext edits made in the
+          // map are carried into the desktop app.
+          await openInDesktop(message.data, document.uri.toString());
+          return;
+        }
         default:
           break;
       }
@@ -151,11 +158,10 @@ export const markdownToMindElixir = (context: vscode.ExtensionContext) => {
         }
         updateTimer = setTimeout(() => {
           try {
-            const updatedText = e.document.getText();
-            const { data: updatedData } = getParsedData(updatedText);
+            const { data: updatedData } = parseDocument(e.document, isPlaintext);
             mindElixirPanel.panel.webview.postMessage({
               command: 'updateData',
-              data: updatedData,
+              data: updatedData.nodeData,
             });
           } catch (err) {
             console.error('Error updating mind map data:', err);
@@ -172,5 +178,35 @@ export const markdownToMindElixir = (context: vscode.ExtensionContext) => {
     });
 
     context.subscriptions.push(mindElixirPanel.panel, changeDocumentSubscription);
+  };
+};
+
+const openInDesktop = async (data: MindElixirData, source: string) => {
+  try {
+    await vscode.window.withProgress(
+      {
+        location: vscode.ProgressLocation.Notification,
+        title: 'Opening in Mind Elixir...',
+      },
+      () => launchMindElixir(data, source)
+    );
+  } catch (e) {
+    vscode.window.showErrorMessage(`Mark Elixir: ${e instanceof Error ? e.message : e}`);
+  }
+};
+
+export const openInMindElixir = () => {
+  return async () => {
+    const editor = vscode.window.activeTextEditor;
+
+    if (!editor) {
+      vscode.window.showInformationMessage('No active editor');
+      return;
+    }
+    const document = editor.document;
+    const isPlaintext = document.getText().trimStart().startsWith('- ');
+    const { data } = parseDocument(document, isPlaintext);
+
+    await openInDesktop(data, document.uri.toString());
   };
 };

@@ -1,10 +1,9 @@
 import * as vscode from 'vscode';
-import { getFileContentAsString, saveFile } from './utils';
+import { getFileContentAsString } from './utils';
 import { NodeObj } from 'mind-elixir';
 
 export class MindElixirPanel {
   panel: vscode.WebviewPanel;
-  html?: string;
   constructor(
     private readonly _extensionUri: vscode.Uri,
     name: string,
@@ -24,19 +23,7 @@ export class MindElixirPanel {
     this.panel = panel;
   }
   async init(nodeData: NodeObj) {
-    this.html = await this.getWebviewContent(nodeData);
-    this.panel.webview.html = this.html;
-
-    this.panel.webview.onDidReceiveMessage((message: any) => {
-      switch (message.command) {
-        case 'download':
-          this.download();
-          return;
-      }
-    });
-  }
-  async download() {
-    saveFile(this.html!);
+    this.panel.webview.html = await this.getWebviewContent(nodeData);
   }
   getWebviewContent = async (nodeData: NodeObj) => {
     const js = await getFileContentAsString(

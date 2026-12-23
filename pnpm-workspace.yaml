@@ -2,3 +2,5 @@ allowBuilds:
   '@vscode/vsce-sign': true
   esbuild: true
   keytar: true
+minimumReleaseAgeExclude:
+  - '@mind-elixir/import-markdown@0.0.3'

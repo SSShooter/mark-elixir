@@ -29,6 +29,11 @@
         "command": "mind-elixir.markdown",
         "title": "Show Markdown as Mind Map",
         "icon": "$(beaker)"
+      },
+      {
+        "command": "mind-elixir.openInDesktop",
+        "title": "Open in Mind Elixir",
+        "icon": "$(link-external)"
       }
     ],
     "menus": {
@@ -37,6 +42,11 @@
           "command": "mind-elixir.markdown",
           "when": "editorLangId == markdown",
           "title": "Hello",
+          "group": "navigation"
+        },
+        {
+          "command": "mind-elixir.openInDesktop",
+          "when": "editorLangId == markdown",
           "group": "navigation"
         }
       ]
@@ -86,7 +96,7 @@
   },
   "dependencies": {
     "@mind-elixir/export-mindmap": "0.1.4-beta.6",
-    "@mind-elixir/import-markdown": "0.0.2",
+    "@mind-elixir/import-markdown": "0.0.3",
     "@types/hast": "^3.0.4",
     "@types/mdast": "^4.0.4",
     "@vscode/vsce": "^4.1.1",

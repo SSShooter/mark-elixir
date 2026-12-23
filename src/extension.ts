@@ -1,12 +1,16 @@
 import * as vscode from 'vscode';
-import { markdownToMindElixir } from './core';
+import { markdownToMindElixir, openInMindElixir } from './core';
 
 export function activate(context: vscode.ExtensionContext) {
   const md = vscode.commands.registerCommand(
     'mind-elixir.markdown',
     markdownToMindElixir(context)
   ); 
-  context.subscriptions.push(md);
+  const openInDesktop = vscode.commands.registerCommand(
+    'mind-elixir.openInDesktop',
+    openInMindElixir()
+  );
+  context.subscriptions.push(md, openInDesktop);
 
   return {
     extendMarkdownIt(md: any) {

@@ -136,55 +136,66 @@ if (isPlaintext && vsc) {
 // ─── Toolbar Buttons ──────────────────────────────────────────────────────────
 const toolBar = document.querySelector('.mind-elixir-toolbar.rb');
 
-// Expand All button
-const expandAllBtn = document.createElement('span');
-expandAllBtn.title = 'Expand All';
-expandAllBtn.innerHTML = '<svg t="1739342378874" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1617" width="1em" height="1em" fill="currentColor" style="vertical-align: middle;"><path d="M768 342.016H341.984v426.016H255.968V342.016q0-36 24.992-60.992t60.992-24.992h426.016v86.016z m-169.984-256H170.016q-34.016 0-59.008 24.992t-24.992 59.008v428h84V170.016h428V86.016zM938.016 512v342.016q0 34.016-24.992 59.008t-59.008 24.992H512q-36 0-60.992-24.992t-24.992-59.008V512q0-36 24.992-60.992T512 426.016h342.016q34.016 0 59.008 24.992T938.016 512z m-84 128h-128v-128H640v128h-128v86.016h128v128h86.016v-128h128V640z" p-id="1618"></path></svg>';
+// Fullscreen cannot work inside a VS Code webview, and mind-elixir offers no
+// option to hide its built-in button, so drop it from the toolbar.
+toolBar?.querySelector('#fullscreen')?.remove();
 
-// Collapse All button
-const collapseAllBtn = document.createElement('span');
-collapseAllBtn.title = 'Collapse All';
-collapseAllBtn.innerHTML = '<svg t="1739342411256" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2596" width="1em" height="1em" fill="currentColor" style="vertical-align: middle;"><path d="M597.333333 170.666667H170.666667v426.666666H85.333333V170.666667a85.333333 85.333333 0 0 1 85.333334-85.333334h426.666666v85.333334m170.666667 85.333333H341.333333a85.333333 85.333333 0 0 0-85.333333 85.333333v426.666667h85.333333V341.333333h426.666667V256m170.666667 256v341.333333a85.333333 85.333333 0 0 1-85.333334 85.333334h-341.333333a85.333333 85.333333 0 0 1-85.333333-85.333334v-341.333333a85.333333 85.333333 0 0 1 85.333333-85.333333h341.333333a85.333333 85.333333 0 0 1 85.333334 85.333333m-85.333334 128h-341.333333v85.333333h341.333333v-85.333333z" p-id="2597"></path></svg>';
+// Custom buttons share one icon family (Material Icons, filled, 24px grid) and
+// carry no inline alignment, so mind-elixir's `.map-container .icon` rule sizes
+// and aligns them exactly like the built-in toolbar icons.
+const createToolbarButton = (title: string, path: string, onClick: () => void) => {
+  const button = document.createElement('span');
+  button.title = title;
+  button.innerHTML = `<svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor"><path d="${path}"/></svg>`;
+  button.addEventListener('click', onClick);
+  toolBar?.appendChild(button);
+};
 
-expandAllBtn.addEventListener('click', () => {
-  if (mind) {
-    setExpandedAll(mind.nodeData, true);
-    mind.refresh();
-    mind.bus.fire('operation', { name: 'expandAll' as any, obj: mind.nodeData });
+createToolbarButton(
+  'Expand All',
+  'M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z',
+  () => {
+    if (mind) {
+      setExpandedAll(mind.nodeData, true);
+      mind.refresh();
+      mind.bus.fire('operation', { name: 'expandAll' as any, obj: mind.nodeData });
+    }
   }
-});
-collapseAllBtn.addEventListener('click', () => {
-  if (mind) {
-    setExpandedAll(mind.nodeData, false);
-    mind.refresh();
-    mind.bus.fire('operation', { name: 'collapseAll' as any, obj: mind.nodeData });
+);
+
+createToolbarButton(
+  'Collapse All',
+  'M7.41 18.59 8.83 20 12 16.83 15.17 20l1.41-1.41L12 14l-4.59 4.59zm9.18-13.18L15.17 4 12 7.17 8.83 4 7.41 5.41 12 10l4.59-4.59z',
+  () => {
+    if (mind) {
+      setExpandedAll(mind.nodeData, false);
+      mind.refresh();
+      mind.bus.fire('operation', { name: 'collapseAll' as any, obj: mind.nodeData });
+    }
   }
-});
+);
 
-toolBar?.appendChild(expandAllBtn);
-toolBar?.appendChild(collapseAllBtn);
-
-// Export as PNG button (replaces old HTML-only download)
-const exportPngBtn = document.createElement('span');
-exportPngBtn.title = 'Export as PNG';
-exportPngBtn.innerHTML = '<svg t="1739342547294" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3585" width="1em" height="1em" fill="currentColor" style="vertical-align: middle;"><path d="M731.428571 341.333333h73.142858a73.142857 73.142857 0 0 1 73.142857 73.142857v414.476191a73.142857 73.142857 0 0 1-73.142857 73.142857H219.428571a73.142857 73.142857 0 0 1-73.142857-73.142857V414.47619a73.142857 73.142857 0 0 1 73.142857-73.142857h73.142858v73.142857H219.428571v414.476191h585.142858V414.47619h-73.142858v-73.142857z m-176.90819-242.590476l0.048762 397.092572 84.577524-84.601905 51.687619 51.712-172.373334 172.397714-172.397714-172.373333 51.712-51.736381 83.626667 83.626666V98.742857h73.142857z" p-id="3586"></path></svg>';
-exportPngBtn.addEventListener('click', () => {
-  if (mind) {
-    void downloadImage(mind, 'png');
+createToolbarButton(
+  'Export as PNG',
+  'M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z',
+  () => {
+    if (mind) {
+      void downloadImage(mind, 'png');
+    }
   }
-});
-toolBar?.appendChild(exportPngBtn);
+);
 
-// HTML download button (legacy, only shown when vsc API is available)
+// Opening the desktop app needs the VS Code bridge to reach the extension host.
 if (vsc) {
-  const downloadHtmlBtn = document.createElement('span');
-  downloadHtmlBtn.title = 'Download HTML';
-  // Use a code/html icon or a download icon instead of the confusing plus icon
-  downloadHtmlBtn.innerHTML = '<svg class="icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" style="vertical-align: middle;"><path d="M512 0C229.232 0 0 229.232 0 512s229.232 512 512 512 512-229.232 512-512S794.768 0 512 0zm0 822.422L219.422 529.844h164.578V292.578h256v237.266h164.578L512 822.422z"/></svg>';
-  downloadHtmlBtn.addEventListener('click', () => {
-    vsc.postMessage({ command: 'download' });
-  });
-  toolBar?.appendChild(downloadHtmlBtn);
+  createToolbarButton(
+    'Open in Mind Elixir',
+    'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+    () => {
+      if (mind) {
+        vsc.postMessage({ command: 'openInDesktop', data: mind.getData() });
+      }
+    }
+  );
 }
 
 // Listen for updates from the extension

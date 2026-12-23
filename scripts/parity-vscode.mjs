@@ -112,6 +112,7 @@ export class MindElixirPanel {
 write("node_modules/panel-stub.mjs", panelStub);
 
 write("node_modules/utils-stub.mjs", "export const getFileContentAsString = async () => '';\nexport const saveFile = async () => {};\n");
+write("node_modules/desktop-stub.mjs", "export const launchMindElixir = async () => {};\n");
 
 // local build of the shared package
 const realPkg = path.join(LOCAL_PKG, "dist/index.js");
@@ -156,7 +157,8 @@ const build = async (name, source) => {
 	const code = rewrite(
 		source
 			.replace(/from\s*(["'])\.\/panel\1/g, `from "./node_modules/panel-stub.mjs"`)
-			.replace(/from\s*(["'])\.\/utils\1/g, `from "./node_modules/utils-stub.mjs"`),
+			.replace(/from\s*(["'])\.\/utils\1/g, `from "./node_modules/utils-stub.mjs"`)
+			.replace(/from\s*(["'])\.\/desktop\1/g, `from "./node_modules/desktop-stub.mjs"`),
 	);
 	const { outputFiles } = await esbuild.build({
 		stdin: { contents: code, resolveDir: tmp, sourcefile: `${name}.ts`, loader: "ts" },
