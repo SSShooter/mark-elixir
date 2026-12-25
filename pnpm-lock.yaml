@@ -27,8 +27,8 @@ importers:
         specifier: ^0.16.45
         version: 0.16.47
       mind-elixir:
-        specifier: 5.11.3
-        version: 5.11.3
+        specifier: 6.0.4
+        version: 6.0.4
       rehype-highlight:
         specifier: ^7.0.0
         version: 7.0.0
@@ -1764,8 +1764,8 @@ packages:
     resolution: {integrity: sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==}
     engines: {node: '>=6'}
 
-  mind-elixir@5.11.3:
-    resolution: {integrity: sha512-VFAM8T9DJizhnloHfzU9vOpqATEYKX23ZoiIpVHZCGIfdYyB9F7aK5mow4vad8s6O4/bFaBpAZIa+dcopAx4gQ==}
+  mind-elixir@6.0.4:
+    resolution: {integrity: sha512-Xxm3SmyKXRMTKDpFwjEbmrfhQ5HWyak9T4eC9KQXr+1Nl/E5TfF3xdFLBEPc+v/uXS4LJgc1m97DhD4dVW+S+A==}
 
   minimatch@10.2.6:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
@@ -4506,7 +4506,7 @@ snapshots:
 
   mimic-fn@2.1.0: {}
 
-  mind-elixir@5.11.3: {}
+  mind-elixir@6.0.4: {}
 
   minimatch@10.2.6:
     dependencies:

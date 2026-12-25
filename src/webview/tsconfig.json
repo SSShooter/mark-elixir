@@ -8,6 +8,7 @@
     "typeRoots": ["./typings"],
     "experimentalDecorators": true,
     "noImplicitAny": true,
+    "skipLibCheck": true,
     "sourceMap": true,
     "strictNullChecks": false,
     "lib": ["dom", "esnext"],

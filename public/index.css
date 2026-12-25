@@ -15,7 +15,7 @@ body {
   height: 100vh;
   width: 100vw;
 }
-me-main > me-wrapper {
+.me-main > .me-wrapper {
   margin: 10px !important;
 }
 

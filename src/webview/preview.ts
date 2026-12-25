@@ -31,7 +31,7 @@ function renderMath(text: string): string {
 function initMindmaps() {
   const blocks = document.querySelectorAll('.mindelixir-codeblock');
   
-  blocks.forEach((block) => {
+  blocks.forEach(async (block) => {
     // Skip if already initialized and its container is intact
     if ((block as any).initialized && block.querySelector('.map-canvas')) {
       return;
@@ -74,7 +74,7 @@ function initMindmaps() {
       };
 
       const mind = new MindElixir(options);
-      mind.init(mindData);
+      await mind.init(mindData);
       (block as any).mindElixirInstance = mind;
 
       // Add Export to PNG Button (similar to Obsidian plugin)

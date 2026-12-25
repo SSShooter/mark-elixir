@@ -15,7 +15,7 @@
 }
 
 /* Custom styles for mind map nodes to look great in VSCode themes */
-.mindelixir-codeblock-container me-tpc {
+.mindelixir-codeblock-container .me-tpc {
 	font-family: var(--vscode-editor-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
 }
 
@@ -64,7 +64,7 @@
 }
 
 /* internal link styling within mind map */
-me-tpc .internal-link {
+.me-tpc .internal-link {
 	pointer-events: all;
 	color: var(--vscode-textLink-foreground, #3794ff);
 	cursor: pointer;
@@ -73,7 +73,7 @@ me-tpc .internal-link {
 	transition: text-decoration-color 0.15s ease;
 }
 
-me-tpc .internal-link:hover {
+.me-tpc .internal-link:hover {
 	color: var(--vscode-textLink-activeForeground, #3794ff);
 	text-decoration-color: var(--vscode-textLink-activeForeground, #3794ff);
 }

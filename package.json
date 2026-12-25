@@ -101,7 +101,7 @@
     "@types/mdast": "^4.0.4",
     "@vscode/vsce": "^4.1.1",
     "katex": "^0.16.45",
-    "mind-elixir": "5.11.3",
+    "mind-elixir": "6.0.4",
     "rehype-highlight": "^7.0.0",
     "rehype-img-size": "^1.0.1",
     "rehype-stringify": "^10.0.0",
