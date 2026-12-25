@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+- Add "Open in Mind Elixir" command to open the current mind map in the desktop app.
+- Upgrade mind-elixir core to v6 and migrate the webview integration accordingly.
+
 ## [1.1.1] - 2026-11-24
 - Add VS Code parser parity test script for verifying markdown parsing consistency.
 - Add manually triggered release workflow (build, publish, tag, release).
